@@ -240,8 +240,9 @@ optional adapter, which uses only stdlib `urllib`:
 {"type": "openai", "config": {"base_url": "http://localhost:8000/v1", "model": "my-model"}}
 ```
 
-`pip install agent-evals-kit[openai]` is a stable install target; the adapter
-itself needs no third-party package and is never imported unless requested.
+Install the extra from source (or from git) until the first PyPI release:
+`pip install "agent-evals-kit[openai] @ git+https://github.com/joinvalues/agent-evals-kit.git"`.
+The adapter itself needs no third-party package and is never imported unless requested.
 
 ## Baselines and the CI release gate
 
