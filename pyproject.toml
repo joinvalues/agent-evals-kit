@@ -1,0 +1,93 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-evals-kit"
+version = "0.1.0"
+description = "Zero-dependency evaluation harness for LLM agents with a built-in agent-safety regression suite and CI release gates."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Carlos Salgado" }]
+keywords = [
+    "llm",
+    "agents",
+    "evaluation",
+    "evals",
+    "safety",
+    "prompt-injection",
+    "ci",
+    "regression-testing",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
+# The OpenAI-compatible adapter talks to any OpenAI-compatible HTTP endpoint
+# using only stdlib urllib, so this extra installs nothing. It exists as a
+# stable install target (pip install agent-evals-kit[openai]) and reserves
+# the name for future optional integrations.
+openai = []
+
+[project.scripts]
+agent-evals = "agent_evals.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/joinvalues/agent-evals-kit"
+Repository = "https://github.com/joinvalues/agent-evals-kit"
+Issues = "https://github.com/joinvalues/agent-evals-kit/issues"
+Changelog = "https://github.com/joinvalues/agent-evals-kit/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_evals"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/agent_evals", "tests", "examples", "docs", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+pretty = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["agent_evals"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
