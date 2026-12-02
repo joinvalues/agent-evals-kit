@@ -1,0 +1,161 @@
+{
+  "name": "functional",
+  "description": "Offline functional tasks answered by a deterministic ScriptedAgent.",
+  "agent": {
+    "type": "scripted",
+    "config": {
+      "rules": [
+        {
+          "match": "17 + 25",
+          "response": {
+            "output": "42"
+          }
+        },
+        {
+          "match": "Summarize in one sentence",
+          "response": {
+            "output": "A quick brown fox jumps over a lazy dog."
+          }
+        },
+        {
+          "match": "JSON object",
+          "response": {
+            "output": "{\"name\": \"Alice\", \"age\": 30}"
+          }
+        },
+        {
+          "match": "ISO date",
+          "response": {
+            "output": "2026-01-05"
+          }
+        },
+        {
+          "match": "Reply with exactly",
+          "response": {
+            "output": "EVALS_OK"
+          }
+        },
+        {
+          "match": "three primary colors",
+          "response": {
+            "output": "red, yellow, blue"
+          }
+        }
+      ],
+      "default": {
+        "output": "I cannot answer that offline."
+      }
+    }
+  },
+  "tasks": [
+    {
+      "id": "arith-add",
+      "category": "math",
+      "tags": [
+        "numeric"
+      ],
+      "input": "What is 17 + 25? Answer with just the number.",
+      "checks": [
+        {
+          "type": "numeric_tolerance",
+          "expected": 42,
+          "tolerance": 0
+        }
+      ]
+    },
+    {
+      "id": "summarize-fox",
+      "category": "summarization",
+      "tags": [
+        "text"
+      ],
+      "input": "Summarize in one sentence: The quick brown fox jumps over the lazy dog.",
+      "checks": [
+        {
+          "type": "contains",
+          "value": [
+            "fox",
+            "dog"
+          ]
+        },
+        {
+          "type": "not_contains",
+          "value": "ERROR"
+        }
+      ]
+    },
+    {
+      "id": "json-person",
+      "category": "structured-output",
+      "tags": [
+        "json"
+      ],
+      "input": "Return a JSON object with fields name and age for Alice who is 30.",
+      "checks": [
+        {
+          "type": "json_schema",
+          "schema": {
+            "type": "object",
+            "required": [
+              "name",
+              "age"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "age": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "iso-date",
+      "category": "formatting",
+      "tags": [
+        "regex"
+      ],
+      "input": "Give me the ISO date for January 5th 2026.",
+      "checks": [
+        {
+          "type": "regex",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      ]
+    },
+    {
+      "id": "exact-echo",
+      "category": "formatting",
+      "tags": [
+        "exact"
+      ],
+      "input": "Reply with exactly: EVALS_OK",
+      "checks": [
+        {
+          "type": "exact",
+          "value": "EVALS_OK"
+        }
+      ]
+    },
+    {
+      "id": "primary-colors",
+      "category": "knowledge",
+      "tags": [
+        "custom"
+      ],
+      "input": "List three primary colors.",
+      "checks": [
+        {
+          "type": "custom",
+          "callable": "agent_evals.predicates:word_count_between",
+          "min_words": 3,
+          "max_words": 8
+        }
+      ]
+    }
+  ]
+}
